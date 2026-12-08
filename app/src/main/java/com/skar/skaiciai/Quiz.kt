@@ -26,6 +26,7 @@ enum class AnswerMode { Type, Choose }
  * @param answerMode type the answer on a keypad, or pick it from four choices.
  * @param sound play sound effects.
  * @param difficulty difficulty of the falling-equations game.
+ * @param fallSpeed starting speed of the falling-equations game.
  */
 data class PracticeSettings(
     val numbers: Set<Int> = TABLE_NUMBERS.toSet(),
@@ -34,6 +35,7 @@ data class PracticeSettings(
     val answerMode: AnswerMode = AnswerMode.Type,
     val sound: Boolean = true,
     val difficulty: Difficulty = Difficulty.Easy,
+    val fallSpeed: FallSpeed = FallSpeed.Normal,
 ) {
     fun questions(): List<Question> {
         val selected = numbers.filter { it in TABLE_NUMBERS }.sorted()

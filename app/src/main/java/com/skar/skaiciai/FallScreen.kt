@@ -39,10 +39,11 @@ import androidx.lifecycle.LifecycleEventObserver
 
 private val FrozenGray = Color(0xFF9E9E9E)
 
-/** Pick Easy or Normal, see the best scores, and start. */
+/** Pick Easy or Normal and the starting speed, see the best score, and start. */
 @Composable
 fun FallStartScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
     val d = vm.settings.difficulty
+    val speed = vm.settings.fallSpeed
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         ScreenHeader(stringResource(R.string.fall_title), onBack = vm::back)
         Column(Modifier.padding(8.dp)) {
@@ -64,9 +65,23 @@ fun FallStartScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                 color = Color.Gray,
                 fontSize = 16.sp,
             )
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.fall_speed), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((value, label) in listOf(
+                    FallSpeed.VerySlow to R.string.fall_speed_very_slow,
+                    FallSpeed.Slow to R.string.fall_speed_slow,
+                    FallSpeed.Normal to R.string.fall_speed_normal,
+                )) {
+                    ChoiceButton(stringResource(label), speed == value, Modifier.height(52.dp), fontSize = 16) {
+                        vm.setFallSpeed(value)
+                    }
+                }
+            }
             Spacer(Modifier.height(16.dp))
             Text(
-                stringResource(R.string.fall_best, vm.progress.fallBest(d)),
+                stringResource(R.string.fall_best, vm.progress.fallBest(d, speed)),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
             )

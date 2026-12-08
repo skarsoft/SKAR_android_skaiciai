@@ -14,8 +14,9 @@ Lithuanian.
   before it lands. If it lands, its row freezes at the bottom and the well gets
   shorter; the game ends when the frozen rows reach the top. Every 10 right
   answers the level goes up and equations fall faster. On Easy a wrong answer
-  can be tried again; on Normal it freezes the row at once. Best score is saved
-  for each difficulty
+  can be tried again; on Normal it freezes the row at once. A starting speed
+  (Very slow, Slow or Normal) gives younger kids more time. Best score is saved
+  for each difficulty and speed
 - Type the answer on a large on-screen keypad, or pick it from four choices
 - After a wrong answer the correct one is shown, and the question comes back a
   few questions later
@@ -93,7 +94,9 @@ streaks, stars, badges, and saving progress.
 5. At the end of a round or challenge, see your stars and the questions to practise again. Tap **Dar
    kartą** (Again) or **Į pradžią** (Home).
 6. Tap **Krentantys uždaviniai** (Falling equations), pick **Lengvas** (Easy)
-   or **Įprastas** (Normal), and tap **Žaisti** (Play). Answer each falling
+   or **Įprastas** (Normal), and a starting speed under **Greitis** (Speed):
+   **Labai lėtai** (Very slow), **Lėtai** (Slow) or **Įprastai** (Normal). Tap
+   **Žaisti** (Play). Answer each falling
    equation before it reaches the bottom.
 7. **Lentelė** (Table) shows one row of the table; **Pažanga** (Progress) shows
    which facts you know, your streak, and your badges.

@@ -15,6 +15,7 @@ class SettingsStore(context: Context) {
         val length = prefs.getInt("round_length", defaults.roundLength)
         val mode = prefs.getString("answer_mode", null)
         val difficulty = prefs.getString("difficulty", null)
+        val fallSpeed = prefs.getString("fall_speed", null)
         return PracticeSettings(
             numbers = if (numbers.isNullOrEmpty()) defaults.numbers else numbers,
             anySecond = prefs.getBoolean("any_second", defaults.anySecond),
@@ -22,6 +23,7 @@ class SettingsStore(context: Context) {
             answerMode = AnswerMode.values().firstOrNull { it.name == mode } ?: defaults.answerMode,
             sound = prefs.getBoolean("sound", defaults.sound),
             difficulty = Difficulty.values().firstOrNull { it.name == difficulty } ?: defaults.difficulty,
+            fallSpeed = FallSpeed.values().firstOrNull { it.name == fallSpeed } ?: defaults.fallSpeed,
         )
     }
 
@@ -33,6 +35,7 @@ class SettingsStore(context: Context) {
             .putString("answer_mode", s.answerMode.name)
             .putBoolean("sound", s.sound)
             .putString("difficulty", s.difficulty.name)
+            .putString("fall_speed", s.fallSpeed.name)
             .apply()
     }
 }
@@ -48,23 +51,27 @@ class ProgressStore(context: Context) {
         roundsCompleted = prefs.getInt("rounds", 0),
         perfectRounds = prefs.getInt("perfect_rounds", 0),
         challengeBest = prefs.getInt("challenge_best", 0),
-        fallBestEasy = prefs.getInt("fall_best_easy", 0),
-        fallBestNormal = prefs.getInt("fall_best_normal", 0),
+        fallBests = buildMap {
+            for (d in Difficulty.values()) for (s in FallSpeed.values()) {
+                val best = prefs.getInt(fallBestKey(d, s), 0)
+                if (best > 0) put(d to s, best)
+            }
+        },
         streak = prefs.getInt("streak", 0),
         bestStreak = prefs.getInt("best_streak", 0),
         lastDay = prefs.getLong("last_day", -1),
     )
 
     fun save(p: Progress) {
-        prefs.edit()
+        val edit = prefs.edit()
+        for ((mode, best) in p.fallBests) edit.putInt(fallBestKey(mode.first, mode.second), best)
+        edit
             .putString("facts", p.encodeFacts())
             .putInt("total_right", p.totalRight)
             .putInt("stars", p.stars)
             .putInt("rounds", p.roundsCompleted)
             .putInt("perfect_rounds", p.perfectRounds)
             .putInt("challenge_best", p.challengeBest)
-            .putInt("fall_best_easy", p.fallBestEasy)
-            .putInt("fall_best_normal", p.fallBestNormal)
             .putInt("streak", p.streak)
             .putInt("best_streak", p.bestStreak)
             .putLong("last_day", p.lastDay)
@@ -74,6 +81,15 @@ class ProgressStore(context: Context) {
     fun clear() {
         prefs.edit().clear().apply()
     }
+}
+
+/**
+ * Prefs key of a falling-equations record. Records from before speeds existed were
+ * all at the normal speed, so those keep their old names.
+ */
+fun fallBestKey(d: Difficulty, s: FallSpeed): String {
+    val base = "fall_best_" + d.name.lowercase()
+    return if (s == FallSpeed.Normal) base else base + "_" + s.name.lowercase()
 }
 
 /** Today in the phone's time zone, counted in days since 1970-01-01. */

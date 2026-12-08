@@ -8,6 +8,9 @@ import kotlin.math.pow
  */
 enum class Difficulty { Easy, Normal }
 
+/** How fast the game starts: [factor] multiplies the starting time per row. */
+enum class FallSpeed(val factor: Double) { VerySlow(2.0), Slow(1.5), Normal(1.0) }
+
 /**
  * The falling-equations game. One equation falls down a well of [ROWS] rows, one row
  * per [tickMs]. A right answer clears it and the next one starts at the top. If it
@@ -15,7 +18,11 @@ enum class Difficulty { Easy, Normal }
  * gets shorter. The game is [over] when the frozen rows reach the top. Every
  * [LEVEL_EVERY] right answers the level goes up and equations fall faster.
  */
-class FallGame(private val quiz: Quiz, val difficulty: Difficulty) {
+class FallGame(
+    private val quiz: Quiz,
+    val difficulty: Difficulty,
+    val speed: FallSpeed = FallSpeed.Normal,
+) {
 
     enum class Result { Right, TryAgain, Frozen }
 
@@ -45,7 +52,7 @@ class FallGame(private val quiz: Quiz, val difficulty: Difficulty) {
     val tickMs: Long
         get() {
             val start = if (difficulty == Difficulty.Easy) EASY_START_MS else NORMAL_START_MS
-            return (start * SPEED_UP.pow(level - 1)).toLong().coerceAtLeast(MIN_TICK_MS)
+            return (start * speed.factor * SPEED_UP.pow(level - 1)).toLong().coerceAtLeast(MIN_TICK_MS)
         }
 
     /** Moves the equation down one row. Returns true if it landed and froze a row. */

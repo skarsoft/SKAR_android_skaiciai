@@ -65,8 +65,8 @@ data class Progress(
     val roundsCompleted: Int = 0,
     val perfectRounds: Int = 0,
     val challengeBest: Int = 0,
-    val fallBestEasy: Int = 0,
-    val fallBestNormal: Int = 0,
+    /** Best falling-equations score for each difficulty and starting speed. */
+    val fallBests: Map<Pair<Difficulty, FallSpeed>, Int> = emptyMap(),
     val streak: Int = 0,
     val bestStreak: Int = 0,
     /** Day of the last answer, counted in days since 1970-01-01; -1 if never. */
@@ -113,13 +113,12 @@ data class Progress(
         challengeBest = maxOf(challengeBest, right),
     )
 
-    fun fallBest(d: Difficulty): Int = if (d == Difficulty.Easy) fallBestEasy else fallBestNormal
+    fun fallBest(d: Difficulty, s: FallSpeed): Int = fallBests[d to s] ?: 0
 
     /** A finished falling-equations game earns stars like the challenge: 1 per 10 right answers. */
-    fun recordFall(d: Difficulty, score: Int): Progress = copy(
+    fun recordFall(d: Difficulty, s: FallSpeed, score: Int): Progress = copy(
         stars = stars + challengeStars(score),
-        fallBestEasy = if (d == Difficulty.Easy) maxOf(fallBestEasy, score) else fallBestEasy,
-        fallBestNormal = if (d == Difficulty.Normal) maxOf(fallBestNormal, score) else fallBestNormal,
+        fallBests = fallBests + ((d to s) to maxOf(fallBest(d, s), score)),
     )
 
     fun badges(): Set<Badge> = buildSet {

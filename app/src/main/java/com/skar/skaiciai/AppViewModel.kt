@@ -48,6 +48,7 @@ sealed interface FallMessage {
 
 data class FallResult(
     val difficulty: Difficulty,
+    val speed: FallSpeed,
     val score: Int,
     val level: Int,
     val stars: Int,
@@ -286,11 +287,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setDifficulty(value: Difficulty) = update(settings.copy(difficulty = value))
 
+    fun setFallSpeed(value: FallSpeed) = update(settings.copy(fallSpeed = value))
+
     fun startFall() {
         stopFall()
         badgesBefore = progress.badges()
         val quiz = Quiz(pool = settings.questions(), weight = { progress.weight(it) })
-        fall = FallGame(quiz, settings.difficulty)
+        fall = FallGame(quiz, settings.difficulty, settings.fallSpeed)
         fallMessage = null
         fallResult = null
         fallPaused = false
@@ -413,16 +416,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val game = fall ?: return false
         if (!game.over) return false
         fallTicker?.cancel()
-        val bestBefore = progress.fallBest(game.difficulty)
-        progress = progress.recordFall(game.difficulty, game.score)
+        val bestBefore = progress.fallBest(game.difficulty, game.speed)
+        progress = progress.recordFall(game.difficulty, game.speed, game.score)
         progressStore.save(progress)
         fallFrozen = game.frozen.toList()
         fallResult = FallResult(
             difficulty = game.difficulty,
+            speed = game.speed,
             score = game.score,
             level = game.level,
             stars = challengeStars(game.score),
-            best = progress.fallBest(game.difficulty),
+            best = progress.fallBest(game.difficulty, game.speed),
             newRecord = game.score > bestBefore,
             missed = game.missed,
             newBadges = Badge.values().filter { it in progress.badges() && it !in badgesBefore },

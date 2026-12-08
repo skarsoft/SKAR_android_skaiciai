@@ -44,6 +44,10 @@
     <string name="fall_normal">Įprastas</string>
     <string name="fall_easy_help">Suklydęs gali bandyti dar kartą. Eilutė užšąla tik uždaviniui nukritus.</string>
     <string name="fall_normal_help">Po pirmos klaidos eilutė iškart užšąla.</string>
+    <string name="fall_speed">Greitis</string>
+    <string name="fall_speed_very_slow">Labai lėtai</string>
+    <string name="fall_speed_slow">Lėtai</string>
+    <string name="fall_speed_normal">Įprastai</string>
     <string name="fall_best">Rekordas: %1$d</string>
     <string name="fall_play">Žaisti</string>
     <string name="fall_level">Lygis %1$d</string>
