@@ -57,5 +57,7 @@ fun App(modifier: Modifier = Modifier, vm: AppViewModel = viewModel()) {
         Screen.Table -> TableScreen(vm, modifier)
         Screen.Progress -> ProgressScreen(vm, modifier)
         Screen.Options -> OptionsScreen(vm, modifier)
+        Screen.FallStart -> FallStartScreen(vm, modifier)
+        Screen.Fall -> FallScreen(vm, modifier)
     }
 }

@@ -10,6 +10,12 @@ Lithuanian.
 - 60-second challenge: answer as many as you can, with a saved personal best
 - Endless mode: practise for as long as you like, with right and wrong answers
   counted, until you tap "Baigti" (Finish)
+- Falling equations game: an equation drops down a well and must be answered
+  before it lands. If it lands, its row freezes at the bottom and the well gets
+  shorter; the game ends when the frozen rows reach the top. Every 10 right
+  answers the level goes up and equations fall faster. On Easy a wrong answer
+  can be tried again; on Normal it freezes the row at once. Best score is saved
+  for each difficulty
 - Type the answer on a large on-screen keypad, or pick it from four choices
 - After a wrong answer the correct one is shown, and the question comes back a
   few questions later
@@ -86,7 +92,10 @@ streaks, stars, badges, and saving progress.
    wrong answer (except in the challenge), look at the correct one and tap **Toliau** (Next).
 5. At the end of a round or challenge, see your stars and the questions to practise again. Tap **Dar
    kartą** (Again) or **Į pradžią** (Home).
-6. **Lentelė** (Table) shows one row of the table; **Pažanga** (Progress) shows
+6. Tap **Krentantys uždaviniai** (Falling equations), pick **Lengvas** (Easy)
+   or **Įprastas** (Normal), and tap **Žaisti** (Play). Answer each falling
+   equation before it reaches the bottom.
+7. **Lentelė** (Table) shows one row of the table; **Pažanga** (Progress) shows
    which facts you know, your streak, and your badges.
 
 ## License

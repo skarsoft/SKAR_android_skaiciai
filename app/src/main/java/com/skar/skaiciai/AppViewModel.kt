@@ -11,7 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class Screen { Home, Practice, Summary, Table, Progress, Options }
+enum class Screen { Home, Practice, Summary, Table, Progress, Options, FallStart, Fall }
 
 /**
  * Round: a set number of questions, then a summary.
@@ -36,6 +36,24 @@ data class Summary(
     val missed: List<Question>,
     val challengeBest: Int,
     val newRecord: Boolean,
+    val newBadges: List<Badge>,
+)
+
+/** The line under the well in the falling-equations game. */
+sealed interface FallMessage {
+    data class Right(val question: Question) : FallMessage
+    data class Frozen(val question: Question) : FallMessage
+    data object TryAgain : FallMessage
+}
+
+data class FallResult(
+    val difficulty: Difficulty,
+    val score: Int,
+    val level: Int,
+    val stars: Int,
+    val best: Int,
+    val newRecord: Boolean,
+    val missed: List<Question>,
     val newBadges: List<Badge>,
 )
 
@@ -83,12 +101,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Number of the question on screen, counting from 1. */
     val questionNumber: Int get() = minOf(correct + wrong + if (waitingForNext) 0 else 1, settings.roundLength)
 
+    // Falling equations
+    private var fall: FallGame? = null
+    var fallQuestion by mutableStateOf(Question(1, 1))
+        private set
+    var fallRow by mutableStateOf(0)
+        private set
+    var fallFrozen by mutableStateOf(emptyList<Question>())
+        private set
+    var fallScore by mutableStateOf(0)
+        private set
+    var fallLevel by mutableStateOf(1)
+        private set
+    var fallChoices by mutableStateOf(emptyList<Int>())
+        private set
+    /** Choices already picked wrongly for the falling equation (Easy only). */
+    var fallWrongChoices by mutableStateOf(emptySet<Int>())
+        private set
+    var fallInput by mutableStateOf("")
+        private set
+    var fallMessage by mutableStateOf<FallMessage?>(null)
+        private set
+    var fallResult by mutableStateOf<FallResult?>(null)
+        private set
+    private var fallTicker: Job? = null
+    private var fallPaused = false
+
     fun go(to: Screen) {
         if (to != Screen.Practice) stopTimer()
+        if (to != Screen.Fall) stopFall()
         screen = to
     }
 
-    fun back() = go(Screen.Home)
+    fun back() = go(if (screen == Screen.Fall) Screen.FallStart else Screen.Home)
 
     // ---------- Practice ----------
 
@@ -235,6 +280,156 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         quiz = null
         if (settings.sound) sounds.finish()
         screen = Screen.Summary
+    }
+
+    // ---------- Falling equations ----------
+
+    fun setDifficulty(value: Difficulty) = update(settings.copy(difficulty = value))
+
+    fun startFall() {
+        stopFall()
+        badgesBefore = progress.badges()
+        val quiz = Quiz(pool = settings.questions(), weight = { progress.weight(it) })
+        fall = FallGame(quiz, settings.difficulty)
+        fallMessage = null
+        fallResult = null
+        fallPaused = false
+        screen = Screen.Fall
+        syncFall(newEquation = true)
+    }
+
+    /** Stops the equation while the app is in the background. */
+    fun pauseFall() {
+        fallPaused = true
+        fallTicker?.cancel()
+    }
+
+    fun resumeFall() {
+        fallPaused = false
+        if (screen == Screen.Fall && fall != null) startTicker()
+    }
+
+    private fun stopFall() {
+        fallTicker?.cancel()
+        fallTicker = null
+        fall = null
+    }
+
+    private fun startTicker() {
+        fallTicker?.cancel()
+        if (fallPaused) return
+        fallTicker = viewModelScope.launch {
+            while (true) {
+                val game = fall ?: break
+                delay(game.tickMs)
+                val asked = game.current
+                val unanswered = game.misses == 0
+                if (game.tick()) {
+                    // A wrong guess (Easy) was already recorded; count the fact once.
+                    if (unanswered) recordFall(asked, false)
+                    fallMessage = FallMessage.Frozen(asked)
+                    if (settings.sound) sounds.wrong()
+                    if (finishFallIfOver()) break
+                    syncFall(newEquation = true)
+                    break
+                }
+                syncFall(newEquation = false)
+            }
+        }
+    }
+
+    fun fallType(digit: Int) {
+        if (fall == null || fallInput.length >= MAX_DIGITS) return
+        fallInput = if (fallInput == "0") "$digit" else fallInput + digit
+    }
+
+    fun fallErase() {
+        fallInput = fallInput.dropLast(1)
+    }
+
+    fun fallCheck() {
+        val value = fallInput.toIntOrNull() ?: return
+        fallInput = ""
+        fallSubmit(value)
+    }
+
+    fun fallChoose(value: Int) {
+        if (value in fallWrongChoices) return
+        fallSubmit(value)
+    }
+
+    private fun fallSubmit(value: Int) {
+        val game = fall ?: return
+        if (screen != Screen.Fall || fallPaused) return
+        val asked = game.current
+        val first = game.misses == 0
+        val levelBefore = game.level
+        when (game.answer(value)) {
+            FallGame.Result.Right -> {
+                if (first) recordFall(asked, true)
+                fallMessage = FallMessage.Right(asked)
+                if (settings.sound) if (game.level > levelBefore) sounds.finish() else sounds.right()
+                syncFall(newEquation = true)
+            }
+            FallGame.Result.TryAgain -> {
+                if (first) recordFall(asked, false)
+                fallMessage = FallMessage.TryAgain
+                fallWrongChoices = fallWrongChoices + value
+                if (settings.sound) sounds.wrong()
+            }
+            FallGame.Result.Frozen -> {
+                recordFall(asked, false)
+                fallMessage = FallMessage.Frozen(asked)
+                if (settings.sound) sounds.wrong()
+                if (!finishFallIfOver()) syncFall(newEquation = true)
+            }
+        }
+    }
+
+    private fun recordFall(q: Question, ok: Boolean) {
+        val ms = SystemClock.elapsedRealtime() - questionShownAt
+        progress = progress.recordAnswer(q, ok, ms, today())
+        progressStore.save(progress)
+    }
+
+    /** Copies the game into the screen state. A new equation also restarts the tick timer. */
+    private fun syncFall(newEquation: Boolean) {
+        val game = fall ?: return
+        fallRow = game.row
+        fallFrozen = game.frozen.toList()
+        fallScore = game.score
+        fallLevel = game.level
+        if (newEquation) {
+            fallQuestion = game.current
+            fallChoices = choicesFor(game.current)
+            fallWrongChoices = emptySet()
+            fallInput = ""
+            questionShownAt = SystemClock.elapsedRealtime()
+            startTicker()
+        }
+    }
+
+    private fun finishFallIfOver(): Boolean {
+        val game = fall ?: return false
+        if (!game.over) return false
+        fallTicker?.cancel()
+        val bestBefore = progress.fallBest(game.difficulty)
+        progress = progress.recordFall(game.difficulty, game.score)
+        progressStore.save(progress)
+        fallFrozen = game.frozen.toList()
+        fallResult = FallResult(
+            difficulty = game.difficulty,
+            score = game.score,
+            level = game.level,
+            stars = challengeStars(game.score),
+            best = progress.fallBest(game.difficulty),
+            newRecord = game.score > bestBefore,
+            missed = game.missed,
+            newBadges = Badge.values().filter { it in progress.badges() && it !in badgesBefore },
+        )
+        fall = null
+        if (settings.sound) sounds.finish()
+        return true
     }
 
     // ---------- Options ----------

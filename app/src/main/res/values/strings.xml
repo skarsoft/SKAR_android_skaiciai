@@ -16,6 +16,8 @@
     <string name="home_challenge_time">%1$d sekundžių</string>
     <string name="home_endless">Be pabaigos</string>
     <string name="home_endless_sub">Mokykis kiek nori</string>
+    <string name="home_fall">Krentantys uždaviniai</string>
+    <string name="home_fall_sub">Atsakyk, kol nenukrito!</string>
     <string name="home_table">Lentelė</string>
     <string name="home_progress">Pažanga</string>
     <string name="home_options">Nustatymai</string>
@@ -33,6 +35,23 @@
     <string name="practice_next">Toliau</string>
     <string name="key_check">OK</string>
     <string name="key_erase">Trinti</string>
+
+    <!-- Krentantys uždaviniai -->
+    <string name="fall_title">Krentantys uždaviniai</string>
+    <string name="fall_rules">Uždavinys krenta žemyn. Atsakyk, kol jis nepasiekė dugno! Jei nespėsi, eilutė užšals, o vietos liks mažiau. Kas 10 teisingų atsakymų lygis kyla ir uždaviniai krenta greičiau.</string>
+    <string name="fall_difficulty">Sunkumas</string>
+    <string name="fall_easy">Lengvas</string>
+    <string name="fall_normal">Įprastas</string>
+    <string name="fall_easy_help">Suklydęs gali bandyti dar kartą. Eilutė užšąla tik uždaviniui nukritus.</string>
+    <string name="fall_normal_help">Po pirmos klaidos eilutė iškart užšąla.</string>
+    <string name="fall_best">Rekordas: %1$d</string>
+    <string name="fall_play">Žaisti</string>
+    <string name="fall_level">Lygis %1$d</string>
+    <string name="fall_score">Taškai: %1$d</string>
+    <string name="fall_try_again">Neteisingai, bandyk dar!</string>
+    <string name="fall_frozen">Užšalo: %1$d × %2$d = %3$d</string>
+    <string name="fall_over_title">Žaidimas baigtas!</string>
+    <string name="fall_over_score">Taškai: %1$d · Lygis %2$d</string>
 
     <!-- Rezultatai -->
     <string name="summary_round_title">Ratas baigtas!</string>

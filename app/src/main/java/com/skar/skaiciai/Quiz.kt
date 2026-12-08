@@ -25,6 +25,7 @@ enum class AnswerMode { Type, Choose }
  * @param roundLength how many questions a round has.
  * @param answerMode type the answer on a keypad, or pick it from four choices.
  * @param sound play sound effects.
+ * @param difficulty difficulty of the falling-equations game.
  */
 data class PracticeSettings(
     val numbers: Set<Int> = TABLE_NUMBERS.toSet(),
@@ -32,6 +33,7 @@ data class PracticeSettings(
     val roundLength: Int = ROUND_LENGTHS.first(),
     val answerMode: AnswerMode = AnswerMode.Type,
     val sound: Boolean = true,
+    val difficulty: Difficulty = Difficulty.Easy,
 ) {
     fun questions(): List<Question> {
         val selected = numbers.filter { it in TABLE_NUMBERS }.sorted()
@@ -93,6 +95,11 @@ class Quiz(
             retries += Retry(current, RETRY_AFTER)
         }
         return ok
+    }
+
+    /** Counts the current question as wrong without an answer, for example when time ran out. */
+    fun miss() {
+        answer(-1)
     }
 
     /** Moves on to the next question. */

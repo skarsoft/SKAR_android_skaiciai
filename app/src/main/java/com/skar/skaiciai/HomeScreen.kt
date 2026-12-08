@@ -69,6 +69,13 @@ fun HomeScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             filled = false,
             onClick = vm::startEndless,
         )
+        Spacer(Modifier.height(12.dp))
+        BigButton(
+            stringResource(R.string.home_fall),
+            stringResource(R.string.home_fall_sub),
+            filled = false,
+            onClick = { vm.go(Screen.FallStart) },
+        )
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = { vm.go(Screen.Table) }, modifier = Modifier.weight(1f).height(52.dp)) {

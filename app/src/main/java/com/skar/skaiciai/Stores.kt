@@ -14,12 +14,14 @@ class SettingsStore(context: Context) {
             ?.filter { it in TABLE_NUMBERS }?.toSet()
         val length = prefs.getInt("round_length", defaults.roundLength)
         val mode = prefs.getString("answer_mode", null)
+        val difficulty = prefs.getString("difficulty", null)
         return PracticeSettings(
             numbers = if (numbers.isNullOrEmpty()) defaults.numbers else numbers,
             anySecond = prefs.getBoolean("any_second", defaults.anySecond),
             roundLength = if (length in ROUND_LENGTHS) length else defaults.roundLength,
             answerMode = AnswerMode.values().firstOrNull { it.name == mode } ?: defaults.answerMode,
             sound = prefs.getBoolean("sound", defaults.sound),
+            difficulty = Difficulty.values().firstOrNull { it.name == difficulty } ?: defaults.difficulty,
         )
     }
 
@@ -30,6 +32,7 @@ class SettingsStore(context: Context) {
             .putInt("round_length", s.roundLength)
             .putString("answer_mode", s.answerMode.name)
             .putBoolean("sound", s.sound)
+            .putString("difficulty", s.difficulty.name)
             .apply()
     }
 }
@@ -45,6 +48,8 @@ class ProgressStore(context: Context) {
         roundsCompleted = prefs.getInt("rounds", 0),
         perfectRounds = prefs.getInt("perfect_rounds", 0),
         challengeBest = prefs.getInt("challenge_best", 0),
+        fallBestEasy = prefs.getInt("fall_best_easy", 0),
+        fallBestNormal = prefs.getInt("fall_best_normal", 0),
         streak = prefs.getInt("streak", 0),
         bestStreak = prefs.getInt("best_streak", 0),
         lastDay = prefs.getLong("last_day", -1),
@@ -58,6 +63,8 @@ class ProgressStore(context: Context) {
             .putInt("rounds", p.roundsCompleted)
             .putInt("perfect_rounds", p.perfectRounds)
             .putInt("challenge_best", p.challengeBest)
+            .putInt("fall_best_easy", p.fallBestEasy)
+            .putInt("fall_best_normal", p.fallBestNormal)
             .putInt("streak", p.streak)
             .putInt("best_streak", p.bestStreak)
             .putLong("last_day", p.lastDay)
